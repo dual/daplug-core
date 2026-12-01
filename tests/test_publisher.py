@@ -135,3 +135,24 @@ def test_publish_raise_on_error_still_skips_without_arn(monkeypatch):
     monkeypatch.setattr(publisher, "boto3", SimpleNamespace(client=_client))
 
     assert publisher.publish(data={"id": 1}, raise_on_error=True) is None
+
+
+def test_publish_raise_on_error_requires_real_true(monkeypatch):
+    sns_client = FakeSNSClient(should_raise=True)
+    monkeypatch.setattr(publisher, "boto3", SimpleNamespace(client=lambda *_, **__: sns_client))
+    logger = RecordingLogger()
+    monkeypatch.setattr(publisher, "logger", logger)
+
+    publisher.publish(arn="arn:topic", data={"id": 1}, raise_on_error="false")
+
+    assert logger.entries[0]["level"] == "WARN"
+
+
+def test_publish_error_survives_pickle():
+    import pickle
+
+    error = publisher.PublishError("v1-thing-created", "arn:topic", ValueError("boom"))
+
+    restored = pickle.loads(pickle.dumps(error))
+
+    assert (restored.event, restored.arn, str(restored)) == (error.event, error.arn, str(error))

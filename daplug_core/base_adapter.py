@@ -33,7 +33,7 @@ class BaseAdapter:
         self.sns_endpoint: str | None = kwargs.get("sns_endpoint")
         self.sns_defaults: Dict[str, Any] = kwargs.get("sns_attributes", {})
         # Opt-in: raise publisher.PublishError on SNS failure instead of logging a WARN.
-        self.sns_raise_on_error: bool = bool(kwargs.get("sns_raise_on_error", False))
+        self.sns_raise_on_error: bool = kwargs.get("sns_raise_on_error") is True
         # Transport-agnostic publish contract. Empty lists = no enforcement (back-compat).
         self.required_payload_keys: List[str] = list(kwargs.get("required_payload_keys", []))
         self.required_headers: List[str] = list(kwargs.get("required_headers", []))
@@ -64,7 +64,7 @@ class BaseAdapter:
             data=payload,
             fifo_group_id=kwargs.get("fifo_group_id"),
             fifo_duplication_id=kwargs.get("fifo_duplication_id"),
-            raise_on_error=self.sns_raise_on_error if raise_on_error is None else bool(raise_on_error),
+            raise_on_error=self.sns_raise_on_error if raise_on_error is None else raise_on_error is True,
         )
 
     def _validate_contract(self, payload: Any, headers: Dict[str, Any]) -> None:

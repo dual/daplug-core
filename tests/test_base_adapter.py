@@ -196,3 +196,26 @@ def test_raise_on_error_none_uses_constructor_default(recording_publisher):
     adapter.publish(db_data={"id": 1}, raise_on_error=None)
 
     assert recording_publisher.calls[0]["raise_on_error"] is True
+
+
+def test_sns_raise_on_error_string_is_not_true():
+    adapter = base_adapter.BaseAdapter(sns_arn="arn:aws:sns:region:123:topic", sns_raise_on_error="false")
+
+    assert adapter.sns_raise_on_error is False
+
+
+def test_publish_error_reaches_adapter_caller(monkeypatch):
+    from types import SimpleNamespace
+
+    from daplug_core import publisher
+    from tests.mocks.fakes import FakeSNSClient
+
+    sns_client = FakeSNSClient(should_raise=True)
+    monkeypatch.setattr(publisher, "boto3", SimpleNamespace(client=lambda *_, **__: sns_client))
+    adapter = base_adapter.BaseAdapter(sns_arn="arn:aws:sns:region:123:topic", sns_raise_on_error=True)
+
+    with pytest.raises(publisher.PublishError) as exc_info:
+        adapter.publish(db_data={"id": 1}, sns_attributes={"event": "v1-thing-created"})
+
+    assert exc_info.value.event == "v1-thing-created"
+    assert len(sns_client.published) == 1
