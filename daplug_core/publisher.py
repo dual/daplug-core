@@ -1,11 +1,25 @@
 from __future__ import annotations
 
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 import boto3
 import simplejson as json
 
 from . import logger
+
+
+class PublishError(Exception):
+    """Raised by ``publish(raise_on_error=True)`` when SNS rejects the message."""
+
+    def __init__(self, event: Optional[str], arn: str, cause: Exception):
+        self.event = event
+        self.arn = arn
+        super().__init__(f"publish_sns_error: event={event} arn={arn}: {cause}")
+
+
+def _event_name(attributes: Any) -> Optional[str]:
+    event = attributes.get("event") if isinstance(attributes, dict) else None
+    return event.get("StringValue") if isinstance(event, dict) else None
 
 
 def publish(**kwargs: Any) -> None:
@@ -26,4 +40,10 @@ def publish(**kwargs: Any) -> None:
             publish_kwargs["MessageDeduplicationId"] = kwargs["fifo_duplication_id"]
         sns_client.publish(**publish_kwargs)
     except Exception as exc:  # pylint: disable=broad-except
-        logger.log(level="WARN", log={"error": f"publish_sns_error: {exc}"})
+        event = _event_name(kwargs.get("attributes"))
+        if kwargs.get("raise_on_error"):
+            raise PublishError(event, kwargs["arn"], exc) from exc
+        logger.log(
+            level="WARN",
+            log={"error": f"publish_sns_error: {exc}", "event": event, "arn": kwargs["arn"]},
+        )

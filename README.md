@@ -94,6 +94,32 @@ adapter.update(data=row, publish_data={"id": row["id"], "event": "updated"})
 
 If both are passed, `publish=False` wins.
 
+### 🚨 Surfacing SNS publish failures
+
+By default a failed SNS publish is logged as a `WARN` (`publish_sns_error`, with the
+`event` header and topic ARN) and the call returns normally. Opt in to have it raise
+`publisher.PublishError` instead, so the caller can log it with its own context or fail
+the request:
+
+| Where | Effect |
+| ----- | ------ |
+| `sns_raise_on_error=True` (adapter config) | Every publish from this adapter raises on failure. |
+| `raise_on_error=True/False` (per call) | Overrides the adapter setting for this call only. |
+
+```python
+from daplug_core.publisher import PublishError
+
+adapter = adapter_cls(sns_arn=arn, sns_raise_on_error=True, ...)
+try:
+    adapter.publish(row, publish_data=event)
+except PublishError as error:
+    # error.event, error.arn; the original boto3 error is error.__cause__
+    ...
+```
+
+When raising, daplug-core does not also log the failure. A missing `arn` or empty
+payload still skips the publish without raising.
+
 ---
 
 ## 📣 Event catalog generation (AsyncAPI)
