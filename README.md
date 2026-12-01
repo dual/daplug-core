@@ -120,7 +120,8 @@ except PublishError as error:
 Only a real `True` turns it on; strings such as `"true"` from an env var are ignored, so
 parse them before passing. When raising, daplug-core does not also log the failure. A
 missing `arn` or empty payload still skips the publish without raising. Publishing runs
-after the datastore write, so retrying the whole request on `PublishError` can write twice.
+after the datastore write, so `PublishError` means "stored but not announced": retrying
+the whole request can write twice.
 
 ---
 
