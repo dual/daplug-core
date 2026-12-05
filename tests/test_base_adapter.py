@@ -163,3 +163,59 @@ def test_explicit_event_attribute_not_overridden_by_marker(recording_publisher):
     adapter.publish(db_data=Thing(id="x"), sns_attributes={"event": "v1-explicit-name"})
 
     assert recording_publisher.calls[0]["attributes"]["event"]["StringValue"] == "v1-explicit-name"
+
+
+def test_raise_on_error_defaults_off(recording_publisher):
+    adapter = base_adapter.BaseAdapter(sns_arn="arn:aws:sns:region:123:topic")
+
+    adapter.publish(db_data={"id": 1})
+
+    assert recording_publisher.calls[0]["raise_on_error"] is False
+
+
+def test_sns_raise_on_error_constructor_forwards(recording_publisher):
+    adapter = base_adapter.BaseAdapter(sns_arn="arn:aws:sns:region:123:topic", sns_raise_on_error=True)
+
+    adapter.publish(db_data={"id": 1})
+
+    assert recording_publisher.calls[0]["raise_on_error"] is True
+
+
+@pytest.mark.parametrize("default, per_call", [(True, False), (False, True)])
+def test_raise_on_error_per_call_overrides_constructor(recording_publisher, default, per_call):
+    adapter = base_adapter.BaseAdapter(sns_arn="arn:aws:sns:region:123:topic", sns_raise_on_error=default)
+
+    adapter.publish(db_data={"id": 1}, raise_on_error=per_call)
+
+    assert recording_publisher.calls[0]["raise_on_error"] is per_call
+
+
+def test_raise_on_error_none_uses_constructor_default(recording_publisher):
+    adapter = base_adapter.BaseAdapter(sns_arn="arn:aws:sns:region:123:topic", sns_raise_on_error=True)
+
+    adapter.publish(db_data={"id": 1}, raise_on_error=None)
+
+    assert recording_publisher.calls[0]["raise_on_error"] is True
+
+
+def test_sns_raise_on_error_string_is_not_true():
+    adapter = base_adapter.BaseAdapter(sns_arn="arn:aws:sns:region:123:topic", sns_raise_on_error="false")
+
+    assert adapter.sns_raise_on_error is False
+
+
+def test_publish_error_reaches_adapter_caller(monkeypatch):
+    from types import SimpleNamespace
+
+    from daplug_core import publisher
+    from tests.mocks.fakes import FakeSNSClient
+
+    sns_client = FakeSNSClient(should_raise=True)
+    monkeypatch.setattr(publisher, "boto3", SimpleNamespace(client=lambda *_, **__: sns_client))
+    adapter = base_adapter.BaseAdapter(sns_arn="arn:aws:sns:region:123:topic", sns_raise_on_error=True)
+
+    with pytest.raises(publisher.PublishError) as exc_info:
+        adapter.publish(db_data={"id": 1}, sns_attributes={"event": "v1-thing-created"})
+
+    assert exc_info.value.event == "v1-thing-created"
+    assert len(sns_client.published) == 1
