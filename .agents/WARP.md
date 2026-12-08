@@ -92,7 +92,7 @@ When `daplug-core` is updated, consuming repos (`daplug-ddb`, `daplug-cypher`) m
 
 ## Python & Tooling
 
-- **Python version**: 3.9.17 (managed via pyenv, specified in `.python-version`)
+- **Python version**: 3.14 for development and CI (managed via pyenv, specified in `.python-version`); the package supports Python 3.10+
 - **Dependency management**: Pipenv (Pipfile + Pipfile.lock)
 - **Linting**: pylint with custom `.pylintrc` (score must be ≥10)
 - **Testing**: pytest with coverage enforcement

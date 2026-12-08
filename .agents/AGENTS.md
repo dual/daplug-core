@@ -40,10 +40,10 @@ Key expectation: every file inside `daplug_core/` has a twin in `tests/` (e.g., 
 
 ## 3. Environment Setup
 
-We standardize on Python 3.9 + Pipenv:
+We standardize on Python 3.14 + Pipenv for development (the package supports Python 3.10+):
 
 ```bash
-git clone https://github.com/paulcruse3/daplug-core.git
+git clone https://github.com/dual/daplug-core.git
 cd daplug-core
 pipenv install --dev
 ```

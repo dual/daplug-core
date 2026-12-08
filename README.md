@@ -9,7 +9,7 @@
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/downloads/)
 [![PyPI package](https://img.shields.io/pypi/v/daplug-core?color=blue&label=pypi%20package)](https://pypi.org/project/daplug-core/)
 [![License](https://img.shields.io/badge/license-apache%202.0-blue)](LICENSE)
-[![Contributions](https://img.shields.io/badge/contributions-welcome-blue)](https://github.com/paulcruse3/daplug-core/issues)
+[![Contributions](https://img.shields.io/badge/contributions-welcome-blue)](https://github.com/dual/daplug-core/issues)
 
 `daplug-core` is the tiny layer of glue that both `daplug-ddb`, `daplug-cypher`, and future `daplug-*` projects, relied on in their old `common/` directories. It bundles a publisher, logging shim, schema utilities, and merge helpers so the higher-level adapters can stay laser-focused on their respective datastores. This repository is not meant to be a fully fledged adapter on its own—it simply centralizes the primitives the adapters share.
 
@@ -38,7 +38,7 @@ pipenv install daplug-core
 > Not on PyPI yet? Until release, install straight from the repo:
 >
 > ```bash
-> pip install git+https://github.com/paulcruse3/daplug-core.git
+> pip install git+https://github.com/dual/daplug-core.git
 > ```
 
 ---
@@ -254,7 +254,7 @@ The same pattern applies inside `daplug-cypher` when merging node payloads or fo
 ## ⚙️ Local development
 
 ```bash
-git clone https://github.com/paulcruse3/daplug-core.git
+git clone https://github.com/dual/daplug-core.git
 cd daplug-core
 pipenv install --dev
 ```
